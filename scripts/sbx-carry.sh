@@ -14,7 +14,7 @@
 #
 # Workflow, from the root of the repo's host checkout:
 #
-#   sbx-carry.sh save && sbx env rm && sbx env run --detach
+#   sbx-carry.sh save && sbx env rm --force && sbx env run --detach
 #   sbx-carry.sh restore
 #
 # restore empties the clone, extracts the archive and then deletes it. An

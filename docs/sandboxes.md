@@ -33,12 +33,12 @@ With the `github` secret set, agents can push to GitHub and open pull requests w
 
 ## Recreate
 
-`sbx env rm` deletes the sandbox and its clone, so fetch first. `sbx env run` then creates a new one.
+`sbx env rm` deletes the sandbox and its clone, so fetch first. It refuses while the sandbox runs: exit its sessions and wait for it to stop, run `sbx stop <name>`, or pass `--force`. `sbx env run` then creates a new one.
 
 To keep uncommitted work and ignored files too, carry the whole clone across as a tar archive on your Mac. Run `sbx setup ssh` once, then, from the host checkout:
 
 ```sh
-scripts/sbx-carry.sh save && sbx env rm && sbx env run --detach
+scripts/sbx-carry.sh save && sbx env rm --force && sbx env run --detach
 scripts/sbx-carry.sh restore
 ```
 
@@ -69,6 +69,6 @@ Otherwise only the agents' sessions survive, in directories on your Mac, one per
    ```
 
 2. In every repo whose sandbox has unfetched work, run `git fetch sandbox-<name>`.
-3. Recreate each sandbox with `sbx env rm`, then `sbx env run`. An existing sandbox doesn't pick up changes to `~/.sbxenv.yaml` or the kits.
+3. Recreate each sandbox with `sbx env rm` (see [Recreate](#recreate) if it refuses), then `sbx env run`. An existing sandbox doesn't pick up changes to `~/.sbxenv.yaml` or the kits.
 
 To bump a pin yourself, see [Bump a pinned version](../kits/README.md#bump-a-pinned-version).
