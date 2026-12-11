@@ -10,6 +10,8 @@ kits:
   - docker.io/sbx/claude-mixin:2.1.341
   - docker.io/sbx/codex-mixin:0.175.0
   # - docker.io/sbx/cursor-mixin:2026.12.10-878bda3
+  # Antigravity (agy). No sessions kit: its state goes with the sandbox.
+  # - docker.io/sbx/antigravity-mixin:1.5.28
   # Pi, instead of the Claude kits: both own the anthropic credential.
   # - docker.io/sbx/pi-mixin:1.8.0
   # Keep the agents' sessions on the host, per sandbox name, across
