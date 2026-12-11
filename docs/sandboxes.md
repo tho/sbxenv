@@ -48,7 +48,7 @@ Otherwise only the agents' sessions survive, in directories on your Mac, one per
 
 | Kit | Keeps |
 |---|---|
-| `sbx/claude-sessions` | `~/.claude/projects` (sessions and memory), `sessions`, `todos`, `shell-snapshots`, `statsig` |
+| `sbx/claude-sessions` | `~/.claude/projects` (sessions and memory), `sessions`, `todos`, `shell-snapshots`, `statsig`, `jobs` |
 | `sbx/codex-sessions` | `~/.codex/sessions`, `archived_sessions` |
 | `sbx/cursor-sessions` | `~/.cursor/chats`, `acp-sessions` |
 | `sbx/pi-sessions` | `~/.pi/agent/sessions`, `extensions`, `skills`, `prompts`, `themes` |

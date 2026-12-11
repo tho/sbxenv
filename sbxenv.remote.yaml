@@ -7,14 +7,14 @@ kits:
   - docker.io/sbx/shell:1.1.0
   # Mixin tags pin the kit (hooks, allow list) and the agent's starting
   # version; the agents then update themselves. Bump on upgrade.
-  - docker.io/sbx/claude-mixin:2.1.323
-  - docker.io/sbx/codex-mixin:0.167.2
-  # - docker.io/sbx/cursor-mixin:2026.11.11-043ef28
+  - docker.io/sbx/claude-mixin:2.1.341
+  - docker.io/sbx/codex-mixin:0.175.0
+  # - docker.io/sbx/cursor-mixin:2026.12.10-878bda3
   # Pi, instead of the Claude kits: both own the anthropic credential.
-  # - docker.io/sbx/pi-mixin:1.5.2
+  # - docker.io/sbx/pi-mixin:1.8.0
   # Keep the agents' sessions on the host, per sandbox name, across
   # sbx env rm (docs/sandboxes.md: Recreate). Each needs its agent's mixin.
-  - docker.io/sbx/claude-sessions:1.1.0
+  - docker.io/sbx/claude-sessions:1.1.1
   - docker.io/sbx/codex-sessions:1.1.0
   # - docker.io/sbx/cursor-sessions:1.0.0
   # - docker.io/sbx/pi-sessions:1.1.0
