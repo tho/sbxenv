@@ -14,7 +14,7 @@ kits:
   # - docker.io/sbx/cursor-sessions:1.0.0
   # - docker.io/sbx/pi-mixin:1.10.0  # incompatible w/ Claude: both own ANT cred.
   # - docker.io/sbx/pi-sessions:1.1.0
-  - source: git+https://github.com/tho/sbxenv.git#ref=3a4aa756198b9e29c1c67d3c128ebebc314ccd6f&dir=kits/config
+  - source: git+https://github.com/tho/sbxenv.git#ref=1688d05a929c62f434c52656bc724dbcca91f04b&dir=kits/config
     args:
       dotfiles: ""
   # - /absolute/path/to/egress
