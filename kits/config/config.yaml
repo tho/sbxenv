@@ -8,13 +8,13 @@ kind: mixin
 
 # Bump on any change, pin bumps included, so `sbx env plan` shows the kit as
 # changed.
-version: "0.1.12"
+version: "0.1.13"
 
 # The recipe's per-arch digests pin chezmoiVersion: another version fails
 # the build. To bump it, see kits/README.md.
 args:
   chezmoiVersion:
-    default: "2.73.3"
+    default: "2.75.0"
     pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
     description: chezmoi release to install (no leading v)
     buildArg: CHEZMOI_VERSION

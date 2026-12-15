@@ -6,7 +6,7 @@
 # The build stage's base is public Debian trixie (glibc 2.41, as in the
 # sandbox), pinned by digest, so builds need no registry login; Docker's
 # dhi.io base refuses anonymous pulls. ADD --checksum downloads, so no curl.
-ARG BASE_IMAGE=debian:trixie-slim@sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4
+ARG BASE_IMAGE=debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 # From the descriptor (args.chezmoiVersion). No default, so a missing pin
 # fails the build.
@@ -19,13 +19,13 @@ ARG CHEZMOI_VERSION
 # linux_arm64 is already static.
 FROM scratch AS chezmoi-amd64
 ARG CHEZMOI_VERSION
-ADD --checksum=sha256:f2fbda5a865e2725adc42090ea6deabf3e1a4d40bfd59a8942c3ad20284b39cb \
+ADD --checksum=sha256:5117ee4996fd161b4c0cf581f082f1c5c9277a5cfedc858c280a11a00ce71649 \
     https://github.com/twpayne/chezmoi/releases/download/v${CHEZMOI_VERSION}/chezmoi_${CHEZMOI_VERSION}_linux-musl_amd64.tar.gz \
     /chezmoi.tgz
 
 FROM scratch AS chezmoi-arm64
 ARG CHEZMOI_VERSION
-ADD --checksum=sha256:c9e6a6e71eb5291018e161a8426d7c313cd2e8553c2ca4029511fec2a33bc28c \
+ADD --checksum=sha256:e591b245c90a553ca7c5cdf124db4f91fecce93a7e1d8ebdb7bc9cca07143133 \
     https://github.com/twpayne/chezmoi/releases/download/v${CHEZMOI_VERSION}/chezmoi_${CHEZMOI_VERSION}_linux_arm64.tar.gz \
     /chezmoi.tgz
 

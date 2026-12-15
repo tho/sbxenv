@@ -42,7 +42,7 @@ Follow [`config.dockerfile`](config/config.dockerfile):
 ## Versions
 
 - Bump `version` in `config.yaml` on any change to the kit, pin bumps included. A commit `ref=` carries no version, so sbx takes it from the descriptor.
-- Docker's kits are pinned by tag in [`sbxenv.example.yaml`](../sbxenv.example.yaml) and [`sbxenv.remote.yaml`](../sbxenv.remote.yaml). Read the comments there before changing one.
+- Docker's kits are pinned by tag in [`sbxenv.example.yaml`](../sbxenv.example.yaml) and [`sbxenv.remote.yaml`](../sbxenv.remote.yaml).
 - After any bump, recreate your sandboxes as [Upgrade](../docs/sandboxes.md#upgrade) describes.
 
 ### Bump a pinned version
