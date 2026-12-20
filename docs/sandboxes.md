@@ -53,7 +53,7 @@ To preserve the entire clone (including uncommitted changes, `.git`, and ignored
 /path/to/sbxenv/scripts/sbx-carry.sh restore
 ```
 
-Pass `--name` if the sandbox uses a custom name. `save` writes a tar archive to `~/.cache/sbx-carry/` (asking before overwriting an existing one). `restore` replaces everything in the new clone and deletes the archive, since it may hold secrets (pass `-k` to keep it).
+Pass `--name` if the sandbox uses a custom name. `save` writes a tar archive to `~/.cache/sbx-carry/` (asking before overwriting an existing one). `restore` replaces everything in the new clone and deletes the archive, since it may hold secrets (pass `-k` to keep it). Because `restore` overwrites workspace files written at create (such as project config from dotfiles), rerun `chezmoi apply` from the workspace if your dotfiles changed.
 
 ## Upgrade
 

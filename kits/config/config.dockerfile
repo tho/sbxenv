@@ -34,7 +34,7 @@ ADD --checksum=sha256:e591b245c90a553ca7c5cdf124db4f91fecce93a7e1d8ebdb7bc9cca07
 # hadolint ignore=DL3006
 FROM chezmoi-${TARGETARCH} AS chezmoi-dl
 
-FROM ${BASE_IMAGE} AS build
+FROM --platform=$BUILDPLATFORM ${BASE_IMAGE} AS build
 
 # No version check: the pin is in the download URL, and --checksum fixes the
 # bytes, so another version fails the ADD.

@@ -5,14 +5,14 @@ schemaVersion: "1"
 agent: shell
 kits:
   - docker.io/sbx/shell:1.1.0
-  - docker.io/sbx/antigravity-mixin:1.5.31  # No session kit.
+  - docker.io/sbx/antigravity-mixin:1.5.31  # No sessions kit.
   - docker.io/sbx/claude-mixin:2.1.347
   - docker.io/sbx/claude-sessions:1.1.1
   - docker.io/sbx/codex-mixin:0.177.4
   - docker.io/sbx/codex-sessions:1.1.0
   # - docker.io/sbx/cursor-mixin:2026.12.14-b001b4d
   # - docker.io/sbx/cursor-sessions:1.0.0
-  # - docker.io/sbx/pi-mixin:1.10.0  # incompatible w/ Claude: both own ANT cred.
+  # - docker.io/sbx/pi-mixin:1.10.0  # incompatible with Claude: both own the anthropic credential
   # - docker.io/sbx/pi-sessions:1.1.0
   - source: git+https://github.com/tho/sbxenv.git#ref=1688d05a929c62f434c52656bc724dbcca91f04b&dir=kits/config
     args:

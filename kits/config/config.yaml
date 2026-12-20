@@ -8,7 +8,7 @@ kind: mixin
 
 # Bump on any change, pin bumps included, so `sbx env plan` shows the kit as
 # changed.
-version: "0.1.13"
+version: "0.1.14"
 
 # The recipe's per-arch digests pin chezmoiVersion: another version fails
 # the build. To bump it, see kits/README.md.
@@ -38,7 +38,7 @@ provides:
 # and pi-mixin overwrite ~/.claude/settings.json, ~/.codex/config.toml and
 # ~/.pi/agent/settings.json, so dotfiles that edit one of them aren't
 # clobbered.
-integrates: ["claude", "codex", "cursor", "pi"]
+integrates: ["antigravity", "claude", "codex", "cursor", "pi"]
 
 capabilities:
   # The host's git user.name and user.email, set before the hooks run so

@@ -61,7 +61,7 @@ derived_name() {
   local plan name
   # A plan with pending changes may exit non-zero; only the Name line matters.
   plan=$(sbx env plan --skip-host-commands 2>/dev/null) || true
-  name=$(awk '$1 == "Name:" { print $2 }' <<<"$plan")
+  name=$(awk '$1 == "Name:" { print $2; exit }' <<<"$plan")
   [[ -n $name ]] || return 1
   printf '%s\n' "$name"
 }
@@ -139,7 +139,7 @@ case $action in
     mkdir -p -- "$(dirname -- "$archive")"
     readonly part="$archive.part"
     trap 'rm -f -- "$part"' EXIT
-    ssh -T "$host" "tar -C $remote_dir --one-file-system -czf - ." >"$part" ||
+    ssh -T "$host" "tar -C $remote_dir --one-file-system --exclude=./lost+found -czf - ." >"$part" ||
       die "saving $host:$dir failed"
     tar -tzf "$part" >/dev/null || die "archive is unreadable, kept nothing"
     mv -f -- "$part" "$archive"
@@ -169,8 +169,9 @@ case $action in
       cd $remote_dir || exit 10
       [ -e /run/sandbox/source/.git/$probe_name ] || exit 11
       [ ! -e .git/$probe_name ] || exit 12
+      find . -mindepth 1 -xdev -path ./lost+found -prune -o -type d ! -perm -u=rwx -exec chmod u+rwx {} \; || exit 13
       find . -mindepth 1 -maxdepth 1 ! -name lost+found -exec rm -rf --one-file-system {} + || exit 13
-      tar -xzpf -
+      tar --exclude=./lost+found -xzpf -
     " <"$archive" || rc=$?
     case $rc in
       0) ;;
