@@ -9,10 +9,10 @@ schemaVersion: "1"
 agent: shell
 kits:
   - docker.io/sbx/shell:1.1.0
-  - docker.io/sbx/antigravity-mixin:1.6.1  # No sessions kit.
-  - docker.io/sbx/claude-mixin:2.1.353
+  - docker.io/sbx/antigravity-mixin:1.6.3  # No sessions kit.
+  - docker.io/sbx/claude-mixin:2.1.357
   - docker.io/sbx/claude-sessions:1.1.1
-  - docker.io/sbx/codex-mixin:0.177.4
+  - docker.io/sbx/codex-mixin:0.180.0
   - docker.io/sbx/codex-sessions:1.1.0
   # - docker.io/sbx/cursor-mixin:2026.12.15-99da7c2
   # - docker.io/sbx/cursor-sessions:1.0.0
