@@ -8,7 +8,7 @@ kind: mixin
 
 # Bump on any change, pin bumps included, so `sbx env plan` shows the kit as
 # changed.
-version: "0.1.15"
+version: "0.1.16"
 
 # The recipe's per-arch digests pin chezmoiVersion: another version fails
 # the build. To bump it, see kits/README.md.
@@ -50,8 +50,9 @@ capabilities:
 
   - type: com.docker.sandbox/network-policy@1
     config:
-      # Open only while install hooks run, for the dotfiles: GitHub clones
-      # and downloads. Other forges: docs/dotfiles.md, Allow more hosts.
+      # The only hosts open while install hooks run, for the dotfiles: GitHub
+      # clones and downloads, and the apt sources below, since runtime hosts
+      # aren't open yet. Other forges: docs/dotfiles.md, Allow more hosts.
       install:
         allow:
           - github.com
@@ -59,6 +60,8 @@ capabilities:
           - objects.githubusercontent.com
           - release-assets.githubusercontent.com
           - raw.githubusercontent.com
+          - deb.debian.org
+          - dhi.io
       # The image's apt sources, for dotfiles that install packages. Both,
       # since apt-get update fails on any it can't reach.
       runtime:

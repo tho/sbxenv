@@ -4,7 +4,7 @@ Set the `dotfiles` arg under `kits/config` in `~/.sbxenv.yaml` to your dotfiles 
 
 The value can be an `https://` URL or any shorthand chezmoi expands to one: `user`, `user/repo`, `sr.ht/~user[/repo]`, or `site/user[/repo]` (such as `gitlab.com/user/repo`).
 
-During the apply, the sandbox can reach GitHub. The apt sources (`deb.debian.org` and `dhi.io`) are always open. To reach another forge or download host, [allow it](#allow-more-hosts).
+During the apply, the sandbox can reach GitHub and the apt sources (`deb.debian.org` and `dhi.io`). The apt sources stay open afterwards. To reach another forge or download host, [allow it](#allow-more-hosts).
 
 ## Allow more hosts
 

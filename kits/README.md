@@ -34,7 +34,7 @@ Follow [`config.dockerfile`](config/config.dockerfile):
 - **Late files:** use `startup` to edit files written after `install` hooks (such as git config, where sbx adds `core.excludesFile` and `includeIf`).
 - **Shared files:** merge into files shared with dotfiles or other kits from a hook rather than `lifecycle@1` `files`. Set only your own keys, and fill preference keys only when missing.
 - **Failures:** a failing hook fails the create. If the sandbox is usable without it, print what failed and how to redo it (prefixed `<kit> kit:`) and exit 0.
-- **Network:** `network-policy@1` `install.allow` hosts are open only while `install` hooks run; `runtime.allow` hosts stay open.
+- **Network:** `network-policy@1` `install.allow` hosts are open only while `install` hooks run; `runtime.allow` hosts open after that. List a host needed in both phases under both.
 
 ## Versions
 
