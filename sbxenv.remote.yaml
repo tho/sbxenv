@@ -14,7 +14,7 @@ kits:
   # - docker.io/sbx/cursor-sessions:1.0.0
   # - docker.io/sbx/pi-mixin:1.12.0  # incompatible with Claude: both own the anthropic credential
   # - docker.io/sbx/pi-sessions:1.1.0
-  - source: git+https://github.com/tho/sbxenv.git#ref=c06c59145458434c90c9e8e126b2bcaab81a1fc9&dir=kits/config
+  - source: git+https://github.com/tho/sbxenv.git#ref=f8b5ad88dc75c7d8cd209d00d67c0e7fc1d0df85&dir=kits/config
     args:
       dotfiles: ""
   # - /absolute/path/to/egress
