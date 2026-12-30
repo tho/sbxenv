@@ -8,6 +8,7 @@ lint: hadolint shellcheck envfiles
 # Needs GNU tools, so run it on Linux, e.g. in a sandbox.
 test:
 	scripts/sbx-carry-test.sh
+	scripts/sbxenv-update-test.sh
 
 hadolint:
 	hadolint $(DOCKERFILES)

@@ -1,6 +1,6 @@
-# Download to ~/.sbxenv.yaml, then set your options there. sbx fetches
-# kits/config from GitHub at the commit in ref=, the last one that changed
-# it. Allow the source once (README: Without a checkout).
+# Install as ~/.sbxenv.yaml with the commands in the README (Without a
+# checkout), then set your options there. sbx fetches kits/config from GitHub
+# at the commit in ref=, the last one that changed it.
 schemaVersion: "1"
 agent: shell
 kits:

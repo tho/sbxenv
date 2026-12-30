@@ -31,14 +31,15 @@ The `-sessions` kits keep agent state on your Mac, per sandbox name, across `sbx
 
 ## Install
 
-Install from GitHub, or from a checkout if you want to change the kit. Both write `~/.sbxenv.yaml`.
+Install from GitHub, or from a checkout if you want to change the kit. Both write `~/.sbxenv.yaml` and keep a copy of it as installed, which [upgrades](docs/sandboxes.md#upgrade) need to tell your options from the defaults.
 
 ### Without a checkout
 
 Download `sbxenv.remote.yaml`. It pins `kits/config` to a commit of this repo on GitHub:
 
 ```sh
-curl -fsSL -o ~/.sbxenv.yaml https://raw.githubusercontent.com/tho/sbxenv/main/sbxenv.remote.yaml
+curl -fsSL -o ~/.sbxenv.yaml https://raw.githubusercontent.com/tho/sbxenv/main/sbxenv.remote.yaml &&
+  mkdir -p ~/.local/state/sbxenv && cp ~/.sbxenv.yaml ~/.local/state/sbxenv/base.yaml
 ```
 
 By default, sbx installs kits only from `docker.io/`. Allow this repo's owner once (read [Kit sources](docs/security.md#kit-sources) first; keep any sources you already allow):
@@ -53,7 +54,8 @@ Clone the repo and point `~/.sbxenv.yaml` at its kit:
 
 ```sh
 git clone https://github.com/tho/sbxenv && cd sbxenv
-sed "s|/path/to/sbxenv|$PWD|" sbxenv.example.yaml > ~/.sbxenv.yaml
+sed "s|/path/to/sbxenv|$PWD|" sbxenv.example.yaml > ~/.sbxenv.yaml &&
+  mkdir -p ~/.local/state/sbxenv && cp ~/.sbxenv.yaml ~/.local/state/sbxenv/base.yaml
 ```
 
 Changes to `kits/config` take effect in the next sandbox you create.

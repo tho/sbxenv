@@ -73,18 +73,24 @@ Add your own paths and options to both `sbx env` commands. If the sandbox has a 
 
 ## Upgrade
 
-1. Review and apply updates to `~/.sbxenv.yaml`, keeping your options. Without a checkout:
+1. Update `~/.sbxenv.yaml` with [`scripts/sbxenv-update.sh`](../scripts/sbxenv-update.sh). It keeps your options, shows the diff, and asks before it writes. Without a checkout, download the script, read it, and run it:
 
    ```sh
-   curl -fsSL https://raw.githubusercontent.com/tho/sbxenv/main/sbxenv.remote.yaml | diff -u - ~/.sbxenv.yaml
+   curl -fsSL -o /tmp/sbxenv-update.sh https://raw.githubusercontent.com/tho/sbxenv/main/scripts/sbxenv-update.sh &&
+     less /tmp/sbxenv-update.sh &&
+     bash /tmp/sbxenv-update.sh
    ```
 
-   From a checkout:
+   From a checkout, run it in the one that `~/.sbxenv.yaml` names, because the new version is read from there:
 
    ```sh
    git pull
-   sed "s|/path/to/sbxenv|$PWD|" sbxenv.example.yaml | diff -u - ~/.sbxenv.yaml
+   scripts/sbxenv-update.sh
    ```
+
+   Check the diff before you accept: every `sbx/` kit gets the tag this repo pins and `kits/config` gets its `ref=`, even if you chose another on purpose. Only tags with a digest (`@sha256:`) stay. The previous file is kept in `~/.local/state/sbxenv/`.
+
+   If you installed before the README recorded a base, or if your options conflict with the new version, the script changes nothing and prints how to finish by hand.
 
 2. Recreate each sandbox with `sbx-carry.sh recreate`, which keeps its clone (see [Recreate](#recreate)). Without a checkout, fetch any unfetched work first (`git fetch sandbox-<name>` while the sandbox is running), then run `sbx env rm` and `sbx env run`. Existing sandboxes don't pick up changes to `~/.sbxenv.yaml` or the kits.
 

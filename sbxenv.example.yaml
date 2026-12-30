@@ -1,7 +1,5 @@
-# Copy to ~/.sbxenv.yaml with this checkout's absolute path filled in, then
-# set your options there:
-#
-#   sed "s|/path/to/sbxenv|$PWD|" sbxenv.example.yaml > ~/.sbxenv.yaml
+# Install as ~/.sbxenv.yaml with the commands in the README (From a checkout),
+# which fill in this checkout's absolute path, then set your options there.
 #
 # Kit paths must be absolute: relative paths and ${{ env.fileDir }} resolve
 # against the env file's directory (~ here), and ~ is not expanded.
