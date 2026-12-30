@@ -8,7 +8,7 @@ kind: mixin
 
 # Bump on any change, pin bumps included, so `sbx env plan` shows the kit as
 # changed.
-version: "0.1.16"
+version: "0.1.17"
 
 # The recipe's per-arch digests pin chezmoiVersion: another version fails
 # the build. To bump it, see kits/README.md.
@@ -102,21 +102,24 @@ capabilities:
           description: Register less and vim.basic as the pager, editor, vi and vim alternatives
 
         # Keeps in-repo worktrees (.worktrees/ and Claude Code's
-        # .claude/worktrees/) out of `git status`, through the clone's
-        # .git/info/exclude, which git reads whatever core.excludesFile says.
-        # sbx has cloned the workspace by the time install hooks run. Adds
-        # only missing lines; skipped when the workspace isn't a git repo.
+        # .claude/worktrees/) out of `git status`, through a .gitignore in
+        # each directory that also ignores itself. Not .git/info/exclude: git
+        # applies that in every linked worktree, anchored patterns too, so a
+        # worktree nested in another would be ignored there and deleted along
+        # with it, uncommitted work included. sbx has cloned the workspace by
+        # the time install hooks run. Keeps an existing .gitignore; skipped
+        # when the workspace isn't a git repo.
         - command: |
             set -u
-            f=$(git -C "${WORKSPACE_DIR:-.}" rev-parse --path-format=absolute --git-path info/exclude 2>/dev/null) || exit 0
-            mkdir -p "$(dirname "$f")" && touch "$f" || exit 0
-            [ ! -s "$f" ] || [ -z "$(tail -c1 "$f")" ] || echo >>"$f"
-            for p in .worktrees/ .claude/worktrees/; do
-              grep -qxF "$p" "$f" || printf '%s\n' "$p" >>"$f"
+            top=$(git -C "${WORKSPACE_DIR:-.}" rev-parse --show-toplevel 2>/dev/null) || exit 0
+            for d in .worktrees .claude/worktrees; do
+              f=$top/$d/.gitignore
+              [ -e "$f" ] || { mkdir -p "$top/$d" && printf '*\n' >"$f"; } ||
+                echo "config kit: could not write $f; to hide $d/ from git status, create it containing '*'" >&2
             done
           user: agent
           env: [WORKSPACE_DIR]
-          description: Ignore in-repo worktree directories in the workspace clone
+          description: Ignore in-repo worktree directories in the main checkout only
 
         # From the workspace, so .chezmoi.commandDir points there and dotfiles
         # scripts can write project-level config. --promptDefaults (every

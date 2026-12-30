@@ -10,7 +10,7 @@ Two repos with the same directory name get the same default sandbox name (`shell
 
 The clone copies your checkout's remotes (typically `origin`). Your host checkout is mounted read-only at `/run/sandbox/source`, so `git fetch /run/sandbox/source` picks up host commits made after create.
 
-Put manual git worktrees under `.worktrees/` in the clone; `kits/config` adds `.worktrees/` and `.claude/worktrees/` to the clone's `.git/info/exclude`.
+Put manual git worktrees under `.worktrees/` in the clone; `kits/config` puts a `.gitignore` in `.worktrees/` and `.claude/worktrees/` that hides them from `git status` in the main checkout only. Don't ignore them in the repo's `.gitignore` or `.git/info/exclude`: those apply in every worktree, so removing a worktree would silently delete any other nested in it.
 
 ## Disks
 
