@@ -119,8 +119,13 @@ finish_by_hand() {
   {
     echo
     echo "$SCRIPT_NAME: $1; $host_file is unchanged"
-    echo "To finish, edit it by hand. The new version is in $pending."
-    echo "Then record that version as the base for the next update:"
+    echo
+    echo "To finish by hand:"
+    echo "1. Edit $host_file: copy in the changes you want from"
+    echo "   $pending"
+    echo "   Don't edit that file. It must stay as published, without your options,"
+    echo "   or the next update takes your options for old defaults and removes them."
+    echo "2. Record it as the base for the next update:"
     printf '  mv %q %q\n' "$pending" "$base"
   } >&2
   exit 1
