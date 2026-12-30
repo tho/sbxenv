@@ -1,9 +1,13 @@
 DOCKERFILES := $(shell git ls-files '*.dockerfile' '*Dockerfile')
 SCRIPTS := $(shell git ls-files '*.sh')
 
-.PHONY: lint hadolint shellcheck envfiles stale-kits
+.PHONY: lint test hadolint shellcheck envfiles stale-kits
 
 lint: hadolint shellcheck envfiles
+
+# Needs GNU tools, so run it on Linux, e.g. in a sandbox.
+test:
+	scripts/sbx-carry-test.sh
 
 hadolint:
 	hadolint $(DOCKERFILES)
