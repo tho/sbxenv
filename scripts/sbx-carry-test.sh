@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests sbx-carry.sh recreate against stub sbx and ssh commands. The ssh stub
+# Tests sbx-carry.sh against stub sbx and ssh commands. The ssh stub
 # runs the real remote commands on a directory that stands in for the
 # sandbox's clone, so it needs GNU tools: run it on Linux with `make test`.
 #
@@ -29,6 +29,8 @@ cat >"$tmp/bin/sbx" <<'STUB'
 #!/usr/bin/env bash
 echo "sbx $*" >>"$LOG"
 action=$2 name=shell-repo
+# sbx stop NAME; the others are sbx env ACTION [--name NAME].
+[[ $1 != stop ]] || action=stop name=$2
 while [[ $# -gt 0 ]]; do
   [[ $1 != --name ]] || name=$2
   shift
@@ -43,6 +45,10 @@ case $action in
   plan)
     printf 'Name: %s\n+ kits\n' "${PLAN_NAME:-$name}"
     exit "${PLAN_RC:-0}"
+    ;;
+  stop)
+    cat >/dev/null
+    umask >"$LOG.stop-umask"
     ;;
   rm) rm -rf -- "$CLONE" ;;
   run)
@@ -154,11 +160,14 @@ check "archive is gone" test ! -e "$default_archive"
 check "no temporary files" no_temp_files
 check "prints the plan" printed "+ kits"
 check "sbx runs with the caller's umask" test "$(cat "$LOG.umask")" = 0022
+check "sbx stop runs with the caller's umask" test "$(cat "$LOG.stop-umask")" = 0022
+check "asks to stop and recreate" printed "Stop shell-repo, ending any running agents, and recreate it?"
 check "leaves stdin to sbx env run" logged "run answer: plan-ok"
 cat >"$tmp/want" <<'WANT'
 sbx env plan --skip-host-commands
 sbx env plan --clone --name shell-repo
 ssh shell-repo.sbx probe
+sbx stop shell-repo
 ssh shell-repo.sbx save
 sbx env rm --force --name shell-repo
 sbx env run --detach --clone --name shell-repo
@@ -166,6 +175,13 @@ run answer: plan-ok
 ssh shell-repo.sbx restore
 WANT
 check "runs the steps in order" diff "$tmp/want" "$LOG"
+
+# As with /tmp on macOS, the sandbox has the path with the symlink in it.
+setup "checkout behind a symlink"
+ln -s "$HOST_DIR" "$tmp/link"
+HOST_DIR="$tmp/link" run_recreate '' -y
+check "exits 0" test "$rc" -eq 0
+check "all work is in the new clone" work_present
 
 setup "decline"
 run_recreate 'n\n'
@@ -180,6 +196,7 @@ setup "no clone"
 NO_CLONE=1 run_recreate '' -y
 check "sandbox untouched" sandbox_untouched
 check "says why" printed "has no clone of this checkout"
+check "never stops it" not logged "sbx stop"
 
 setup "host checkout mounted in place of a clone"
 CLONE=$HOST_DIR run_recreate '' -y
@@ -229,17 +246,47 @@ setup "plan for another sandbox"
 PLAN_NAME=someone-else run_recreate 'y\n' -n shell-repo
 check "sandbox untouched" sandbox_untouched
 
-for fail in probe save; do
+for fail in probe stop save; do
   setup "$fail fails"
   FAIL=$fail run_recreate 'y\n'
   check "sandbox untouched" sandbox_untouched
   check "leaves no archive" test ! -e "$default_archive"
 done
+
+setup "stop fails before the save"
+FAIL=stop run_recreate 'y\n'
+check "says why" printed "stopping shell-repo failed; nothing was deleted"
+check "never saves" not logged "ssh shell-repo.sbx save"
+
 for kind in truncated empty; do
   setup "$kind archive"
   SAVE_AS=$kind run_recreate 'y\n'
   check "sandbox untouched" sandbox_untouched
   check "leaves no archive" test ! -e "$default_archive"
+done
+
+# restore must refuse these before it empties the clone.
+for kind in garbage truncated wrong directory; do
+  setup "restore, archive: $kind"
+  archive="$tmp/$kind.tgz"
+  mkdir -p "$tmp/other"
+  echo other >"$tmp/other/file"
+  case $kind in
+    garbage) echo "not an archive" >"$archive" ;;
+    # Keeps all but the end, so .git/HEAD may well be in there.
+    truncated) tar -C "$CLONE" -czf - . | head -c -100 >"$archive" ;;
+    wrong) tar -C "$tmp/other" -czf "$archive" . ;;
+    directory) mkdir "$archive" ;;
+  esac
+  cp -R "$archive" "$tmp/before"
+  rc=0
+  (cd "$HOST_DIR" && "$carry_bash" "$script" restore -y -f "$archive") >"$tmp/out" 2>&1 || rc=$?
+  check "refuses" test "$rc" -ne 0
+  check "says so" printed "the clone"
+  check "never contacts the sandbox" not logged "ssh "
+  check "clone intact" work_present
+  check "archive intact" diff -r "$tmp/before" "$archive"
+  rm -rf -- "$tmp/before"
 done
 
 # Runs the printed recovery commands and checks that they finish the job.
@@ -257,7 +304,7 @@ for spec in rm:remove run:create restore:restore; do
   check "keeps the archive" test -s "$archive"
   check "names the step" printed "stopped at the ${spec#*:} step"
   check "repeats disk sizes" printed "  DOCKER_SANDBOXES_ROOT_SIZE=30g sbx env run --detach --clone --name other"
-  check "every sbx call has the name" not grep -vE '^ssh other\.sbx |^sbx .*--name other$' "$LOG"
+  check "every sbx call has the name" not grep -vE '^ssh other\.sbx |^sbx stop other$|^sbx env .*--name other$' "$LOG"
   check "default archive unused" test ! -e "$XDG_CACHE_HOME"
   check "printed commands finish the job" recovers
   check "no temporary files" no_temp_files
@@ -274,11 +321,13 @@ for spec in rm:remove run:create; do
   check "names the step" printed "stopped at the ${spec#*:} step"
 done
 
-setup "Ctrl-C during save"
-rc=0
-(cd "$HOST_DIR" && INTERRUPT=save setsid -w "$carry_bash" "$script" recreate -y) >"$tmp/out" 2>&1 || rc=$?
-check "sandbox untouched" sandbox_untouched
-check "leaves no archive" test ! -e "$default_archive"
+for step in stop save; do
+  setup "Ctrl-C during $step"
+  rc=0
+  (cd "$HOST_DIR" && INTERRUPT=$step setsid -w "$carry_bash" "$script" recreate -y) >"$tmp/out" 2>&1 || rc=$?
+  check "sandbox untouched" sandbox_untouched
+  check "leaves no archive" test ! -e "$default_archive"
+done
 
 setup "save and restore on their own"
 rc=0

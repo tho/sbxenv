@@ -17,8 +17,11 @@
 # Run it from the root of the repo's host checkout. recreate shows the plan,
 # asks once, and then does the equivalent of:
 #
-#   sbx-carry.sh save && sbx env rm --force && sbx env run --detach --clone
-#   sbx-carry.sh restore
+#   sbx stop NAME && sbx-carry.sh save && sbx env rm --force &&
+#     sbx env run --detach --clone && sbx-carry.sh restore
+#
+# The stop ends running agents, so that they don't change files during the
+# save. save and restore on their own don't stop the sandbox.
 #
 # It stops at the first failure. Once the archive is written, a failure or
 # Ctrl-C keeps it and prints the commands that finish the job. sbx env run may
@@ -26,7 +29,8 @@
 #
 # restore empties the clone, extracts the archive and then deletes it. An
 # archive that still exists is therefore work not yet restored: save asks
-# before overwriting it, and recreate refuses to, even with -y.
+# before overwriting it, and recreate refuses to, even with -y. restore
+# refuses an archive that is unreadable or has no .git/HEAD.
 #
 # restore only touches a sandbox created in clone mode. Otherwise the same
 # path in the sandbox is this checkout, and it refuses.
@@ -163,6 +167,14 @@ save_clone() {
   echo "it may hold secrets; restore deletes it"
 }
 
+# Dies unless $archive is a complete archive of a clone. restore_clone empties
+# the clone before tar would notice.
+check_archive() {
+  [[ -f $archive && -r $archive ]] || die "no archive at $archive; the clone is unchanged"
+  tar -tzf "$archive" ./.git/HEAD >/dev/null ||
+    die "$archive is unreadable or has no .git/HEAD; the clone and the archive are unchanged"
+}
+
 # Replaces everything in the sandbox's clone with $archive, then deletes the
 # archive unless -k was given.
 restore_clone() {
@@ -194,7 +206,7 @@ restore_clone() {
   fi
 }
 
-# Shows the plan, asks, and then saves, removes, creates and restores.
+# Shows the plan, asks, and then stops, saves, removes, creates and restores.
 recreate() {
   local plan planned rc=0
 
@@ -216,8 +228,7 @@ recreate() {
   echo "Anything outside the clone is lost, unless a kit keeps it on the host."
   echo "Its disks get the sizes set in the env files or in DOCKER_SANDBOXES_* now."
   echo "Removing it runs any preRemove host commands in the env files without asking."
-  echo "Stop agents and other writers first; changes made during the save can be lost."
-  confirm "Recreate $sandbox?" || die "aborted; nothing was changed"
+  confirm "Stop $sandbox, ending any running agents, and recreate it?" || die "aborted; nothing was changed"
 
   # Refuse now what restore would refuse after the sandbox is gone.
   make_probe
@@ -229,12 +240,17 @@ recreate() {
   check_clone_rc "$rc" "nothing was changed"
   [[ $rc -eq 0 ]] || die "can't check $host for a clone (exit $rc); nothing was changed"
 
-  save_clone
-  umask "$user_umask" # sbx may create files on the host
   # A child that handles Ctrl-C itself may still exit 0. Stop anyway.
   trap 'exit 130' INT
   trap 'exit 143' TERM
   trap 'exit 129' HUP
+  # End agents, so that they don't write during the save. Stopping a stopped
+  # sandbox succeeds too.
+  (umask "$user_umask" && sbx stop "$sandbox") </dev/null ||
+    die "stopping $sandbox failed; nothing was deleted"
+  save_clone
+  umask "$user_umask" # sbx may create files on the host
+  # --force, because the save's ssh started the sandbox again.
   sbx env rm --force --name "$sandbox" || die "removing $sandbox failed"
   step=create
   # The env files may have turned clone mode off since; restore needs it.
@@ -285,10 +301,13 @@ while [[ $# -gt 0 ]]; do
 done
 
 # sbx names the sandbox after, and clones, the directory it runs in.
-dir=$(git rev-parse --show-toplevel 2>/dev/null) || die "not in a git checkout"
+root=$(git rev-parse --show-toplevel 2>/dev/null) || die "not in a git checkout"
+[[ $(pwd -P) == "$root" ]] ||
+  die "run from the checkout's root, $root, as with sbx env run"
+# The sandbox has the path as sbx saw it, with symlinks such as macOS's /tmp
+# unresolved, while git resolves them.
+dir=$(pwd -L)
 readonly dir
-[[ $(pwd -P) == "$dir" ]] ||
-  die "run from the checkout's root, $dir, as with sbx env run"
 
 if [[ -z $sandbox ]]; then
   sandbox=$(derived_name) ||
@@ -320,7 +339,7 @@ case $action in
     save_clone
     ;;
   restore)
-    [[ -r $archive ]] || die "no archive at $archive"
+    check_archive
     confirm "Replace everything in $host:$dir with $archive, saved $(date -r "$archive" '+%Y-%m-%d %H:%M')?" ||
       die "aborted"
     restore_clone

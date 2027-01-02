@@ -54,9 +54,9 @@ The script is in this repo, so you need a checkout of it. `recreate` carries the
 /path/to/sbxenv/scripts/sbx-carry.sh recreate
 ```
 
-Pass `--name` if the sandbox uses a custom name. If you set disk sizes with `DOCKER_SANDBOXES_*` variables at create, set them again, or the clone may not fit on the new disk. If you passed env file paths or other options to `sbx env run`, [run the steps yourself](#run-the-steps-yourself) instead. Stop your agents first: files they change during the save can be lost. So is everything outside the clone that no kit keeps on your Mac, such as `$HOME`, apt packages, Docker data, and secrets you added to this sandbox by hand.
+Pass `--name` if the sandbox uses a custom name. If you set disk sizes with `DOCKER_SANDBOXES_*` variables at create, set them again, or the clone may not fit on the new disk. If you passed env file paths or other options to `sbx env run`, [run the steps yourself](#run-the-steps-yourself) instead. It stops the sandbox before the save, which ends any running agents. An editor still connected over ssh could reconnect and write during the save, so close it first. You lose everything outside the clone that no kit keeps on your Mac, such as `$HOME`, apt packages, Docker data, and secrets you added to this sandbox by hand.
 
-It shows the `sbx env plan` output, asks once, then saves the clone to a tar archive in `~/.cache/sbx-carry/`, removes the sandbox, creates it again, and restores the clone. `sbx env run` may ask you to approve its own plan. The removal uses `sbx env rm --force`, which runs any `preRemove` host commands without asking, so check for a repo's own `sbxenv.yaml` first (see [Security](security.md#a-repos-own-sbxenvyaml)).
+It shows the `sbx env plan` output, asks once, then stops the sandbox, saves the clone to a tar archive in `~/.cache/sbx-carry/`, removes the sandbox, creates it again, and restores the clone. `sbx env run` may ask you to approve its own plan. The removal uses `sbx env rm --force`, which runs any `preRemove` host commands without asking, so check for a repo's own `sbxenv.yaml` first (see [Security](security.md#a-repos-own-sbxenvyaml)).
 
 If a step after the save fails, the archive stays and the script prints the commands that finish the job. `recreate` refuses to start while an archive exists, because it may hold work that was never restored.
 
@@ -65,11 +65,11 @@ Restoring overwrites workspace files written at create (such as project config f
 ### Run the steps yourself
 
 ```sh
-/path/to/sbxenv/scripts/sbx-carry.sh save && sbx env rm --force && sbx env run --detach
+sbx stop <name> && /path/to/sbxenv/scripts/sbx-carry.sh save && sbx env rm --force && sbx env run --detach
 /path/to/sbxenv/scripts/sbx-carry.sh restore
 ```
 
-Add your own paths and options to both `sbx env` commands. If the sandbox has a custom name, or your env file sets one, also pass it with `--name` to both `sbx-carry.sh` commands. They can't see your options, and would otherwise save a different sandbox than the one you remove. `save` asks before overwriting an existing archive. `restore` replaces everything in the new clone and deletes the archive, since it may hold secrets (pass `-k` to keep it).
+Add your own paths and options to both `sbx env` commands. If the sandbox has a custom name, or your env file sets one, also pass it with `--name` to both `sbx-carry.sh` commands. They can't see your options, and would otherwise save a different sandbox than the one you remove. `save` asks before overwriting an existing archive. `restore` replaces everything in the new clone and deletes the archive, since it may hold secrets (pass `-k` to keep it). It refuses an archive that is unreadable or has no `.git/HEAD`, and leaves the clone as it was.
 
 ## Upgrade
 
