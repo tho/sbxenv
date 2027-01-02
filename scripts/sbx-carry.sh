@@ -195,7 +195,7 @@ restore_clone() {
     tar --exclude=./lost+found -xzpf -
   " <"$archive" || rc=$?
   check_clone_rc "$rc" "nothing was changed and the archive is kept"
-  [[ $rc -eq 0 ]] || die "restoring to $host:$dir failed (exit $rc); the archive is kept"
+  [[ $rc -eq 0 ]] || die "restoring to $host:$dir failed (exit $rc); the clone may be empty or incomplete, but the archive is kept"
   step=
   echo "restored $archive to $host:$dir"
   if [[ -n $keep ]]; then
